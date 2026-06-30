@@ -609,6 +609,9 @@
 
         const clicksThisSecond = useRef(0);
         const manualClickTimestamps = useRef([]);
+        const atomCoreRef = useRef(null);
+        const holdIntervalRef = useRef(null);
+        const handleAtomClickRef = useRef(null);
 
         // Load state from local storage on mount
         useEffect(() => {
@@ -776,6 +779,120 @@
           setTimeout(() => setIsClicking(false), 150);
         };
 
+        // 항상 최신 handleAtomClick을 참조하도록 ref에 보관 (스페이스/터치 홀드에서 사용)
+        useEffect(() => {
+          handleAtomClickRef.current = handleAtomClick;
+        });
+
+        // ===== PC: 스페이스바를 꾸욱 누르면 연속 클릭 =====
+        useEffect(() => {
+          const HOLD_REPEAT_MS = 100; // 연속 클릭 간격
+
+          const startHolding = () => {
+            if (holdIntervalRef.current) return; // 이미 진행 중이면 중복 방지
+            // 누르는 즉시 1회 클릭 (atom 중앙 좌표 기준)
+            let cx = window.innerWidth / 2;
+            let cy = window.innerHeight / 2 - 100;
+            if (atomCoreRef.current) {
+              const rect = atomCoreRef.current.getBoundingClientRect();
+              cx = rect.left + rect.width / 2;
+              cy = rect.top + rect.height / 2;
+            }
+            handleAtomClickRef.current({ clientX: cx, clientY: cy });
+            holdIntervalRef.current = setInterval(() => {
+              let x = window.innerWidth / 2;
+              let y = window.innerHeight / 2 - 100;
+              if (atomCoreRef.current) {
+                const rect = atomCoreRef.current.getBoundingClientRect();
+                x = rect.left + rect.width / 2;
+                y = rect.top + rect.height / 2;
+              }
+              handleAtomClickRef.current({ clientX: x, clientY: y });
+            }, HOLD_REPEAT_MS);
+          };
+
+          const stopHolding = () => {
+            if (holdIntervalRef.current) {
+              clearInterval(holdIntervalRef.current);
+              holdIntervalRef.current = null;
+            }
+          };
+
+          const onKeyDown = (e) => {
+            if (e.code === 'Space' || e.key === ' ') {
+              // 입력창에 포커스가 있을 때는 스페이스바를 가로채지 않음
+              const tag = document.activeElement && document.activeElement.tagName;
+              if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+              e.preventDefault(); // 페이지 스크롤 방지
+              if (!e.repeat) {
+                startHolding();
+              }
+            }
+          };
+
+          const onKeyUp = (e) => {
+            if (e.code === 'Space' || e.key === ' ') {
+              stopHolding();
+            }
+          };
+
+          const onBlur = () => stopHolding();
+
+          window.addEventListener('keydown', onKeyDown);
+          window.addEventListener('keyup', onKeyUp);
+          window.addEventListener('blur', onBlur);
+
+          return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('keyup', onKeyUp);
+            window.removeEventListener('blur', onBlur);
+            stopHolding();
+          };
+        }, []);
+
+        // ===== 모바일: 터치를 꾸욱 누르면 연속 클릭 =====
+        useEffect(() => {
+          const el = atomCoreRef.current;
+          if (!el) return;
+
+          const HOLD_REPEAT_MS = 100;
+
+          const startHolding = (clientX, clientY) => {
+            if (holdIntervalRef.current) return;
+            handleAtomClickRef.current({ clientX, clientY });
+            holdIntervalRef.current = setInterval(() => {
+              handleAtomClickRef.current({ clientX, clientY });
+            }, HOLD_REPEAT_MS);
+          };
+
+          const stopHolding = () => {
+            if (holdIntervalRef.current) {
+              clearInterval(holdIntervalRef.current);
+              holdIntervalRef.current = null;
+            }
+          };
+
+          const onTouchStart = (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            startHolding(touch ? touch.clientX : window.innerWidth / 2, touch ? touch.clientY : window.innerHeight / 2 - 100);
+          };
+
+          const onTouchEnd = () => stopHolding();
+          const onTouchCancel = () => stopHolding();
+
+          el.addEventListener('touchstart', onTouchStart, { passive: false });
+          el.addEventListener('touchend', onTouchEnd);
+          el.addEventListener('touchcancel', onTouchCancel);
+
+          return () => {
+            el.removeEventListener('touchstart', onTouchStart);
+            el.removeEventListener('touchend', onTouchEnd);
+            el.removeEventListener('touchcancel', onTouchCancel);
+            stopHolding();
+          };
+        }, []);
+
         const getUpgradeCost = (baseCost, curLevel) => {
           let cost = baseCost;
           if (curLevel > 0) cost = Math.round(baseCost * Math.pow(1.58, curLevel));
@@ -889,7 +1006,7 @@
                   </div>
 
                   {/* Canvas core trigger */}
-                  <div className="my-auto cursor-pointer" onClick={(e) => handleAtomClick(e)}>
+                  <div ref={atomCoreRef} className="my-auto cursor-pointer touch-none select-none" onClick={(e) => handleAtomClick(e)}>
                     <AtomVisualizer element={activeElement} isClicking={isClicking} />
                   </div>
 
@@ -901,6 +1018,7 @@
                     </div>
                     <div className="text-base font-black text-slate-800">{activeElement.nameKo} <span className="font-mono text-cyan-600">({activeElement.symbol})</span></div>
                     <p className="text-slate-500 mt-1 text-[11px] leading-relaxed">{activeElement.description}</p>
+                    <p className="text-slate-400 mt-1.5 text-[10px] leading-relaxed">💡 PC: 스페이스바를 꾸욱 누르면 연속 클릭 / 모바일: 원자를 꾸욱 누르면 연속 클릭</p>
                   </div>
 
                   {/* Supernova Activation Skill */}
@@ -1140,7 +1258,7 @@
         );
       }
 
-      const root = injustices = ReactDOM.createRoot(document.getElementById('root'));
+      const root = ReactDOM.createRoot(document.getElementById('root'));
       root.render(<App />);
     </script>
   </body>
