@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elementum Labs - 주기율표 원소 수집 클리커</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- React and ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel CDN for JSX Compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      @keyframes orbit-spin-1 {
+        0% { transform: translate(-50%, -50%) rotateX(45deg) rotateY(15deg) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotateX(45deg) rotateY(15deg) rotate(360deg); }
+      }
+      @keyframes orbit-spin-2 {
+        0% { transform: translate(-50%, -50%) rotateX(-30deg) rotateY(45deg) rotate(360deg); }
+        100% { transform: translate(-50%, -50%) rotateX(-30deg) rotateY(45deg) rotate(0deg); }
+      }
+      @keyframes orbit-spin-3 {
+        0% { transform: translate(-50%, -50%) rotateX(60deg) rotateY(-30deg) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotateX(60deg) rotateY(-30deg) rotate(360deg); }
+      }
+      @keyframes orbit-spin-4 {
+        0% { transform: translate(-50%, -50%) rotateX(15deg) rotateY(60deg) rotate(360deg); }
+        100% { transform: translate(-50%, -50%) rotateX(15deg) rotateY(60deg) rotate(0deg); }
+      }
+      @keyframes orbit-spin-5 {
+        0% { transform: translate(-50%, -50%) rotateX(-45deg) rotateY(-45deg) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotateX(-45deg) rotateY(-45deg) rotate(360deg); }
+      }
+      @keyframes orbit-spin-6 {
+        0% { transform: translate(-50%, -50%) rotateX(72deg) rotateY(20deg) rotate(360deg); }
+        100% { transform: translate(-50%, -50%) rotateX(72deg) rotateY(20deg) rotate(0deg); }
+      }
+      @keyframes orbit-spin-7 {
+        0% { transform: translate(-50%, -50%) rotateX(-15deg) rotateY(-72deg) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotateX(-15deg) rotateY(-72deg) rotate(360deg); }
+      }
+      @keyframes pulse-glow {
+        0%, 100% { filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.6)); transform: scale(1); }
+        50% { filter: drop-shadow(0 0 28px rgba(34, 211, 238, 0.95)); transform: scale(1.04); }
+      }
+      @keyframes float-upward {
+        0% { transform: translate(-50%, -80px) scale(1); opacity: 1; }
+        100% { transform: translate(-50%, -180px) scale(0.85); opacity: 0; }
+      }
+      @keyframes nucleus-vibrate {
+        0%, 100% { transform: scale(1) translate(0, 0); }
+        10% { transform: scale(0.96) translate(-2px, 2px); }
+        35% { transform: scale(1.05) translate(2px, -1px); }
+        60% { transform: scale(0.97) translate(-2px, -2px); }
+        85% { transform: scale(1.03) translate(2px, 2px); }
+      }
+      .animate-orbit-1 { animation: orbit-spin-1 5s linear infinite; }
+      .animate-orbit-2 { animation: orbit-spin-2 7.5s linear infinite; }
+      .animate-orbit-3 { animation: orbit-spin-3 10s linear infinite; }
+      .animate-orbit-4 { animation: orbit-spin-4 13s linear infinite; }
+      .animate-orbit-5 { animation: orbit-spin-5 16s linear infinite; }
+      .animate-orbit-6 { animation: orbit-spin-6 20s linear infinite; }
+      .animate-orbit-7 { animation: orbit-spin-7 24s linear infinite; }
+
+      .animate-orbit-1-fast { animation: orbit-spin-1 1.5s linear infinite; }
+      .animate-orbit-2-fast { animation: orbit-spin-2 2.2s linear infinite; }
+      .animate-orbit-3-fast { animation: orbit-spin-3 3s linear infinite; }
+      .animate-orbit-4-fast { animation: orbit-spin-4 3.9s linear infinite; }
+      .animate-orbit-5-fast { animation: orbit-spin-5 4.8s linear infinite; }
+      .animate-orbit-6-fast { animation: orbit-spin-6 6s linear infinite; }
+      .animate-orbit-7-fast { animation: orbit-spin-7 7.2s linear infinite; }
+
+      .animate-glow-pulse { animation: pulse-glow 4s ease-in-out infinite; }
+      .animate-float-energy { animation: float-upward 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .animate-nucleus { animation: nucleus-vibrate 0.15s ease-in-out infinite; }
+
+      @keyframes orbit-highlight-cw {
+        0% { transform: translate(-50%, -50%) rotateX(60deg) rotateY(35deg) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotateX(60deg) rotateY(35deg) rotate(360deg); }
+      }
+      @keyframes orbit-highlight-ccw {
+        0% { transform: translate(-50%, -50%) rotateX(-60deg) rotateY(-35deg) rotate(360deg); }
+        100% { transform: translate(-50%, -50%) rotateX(-60deg) rotateY(-35deg) rotate(0deg); }
+      }
+      @keyframes orbit-highlight-vert {
+        0% { transform: translate(-50%, -50%) rotateX(20deg) rotateY(75deg) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotateX(20deg) rotateY(75deg) rotate(360deg); }
+      }
+      .animate-highlight-orbit-cw { animation: orbit-highlight-cw 6s linear infinite; }
+      .animate-highlight-orbit-ccw { animation: orbit-highlight-ccw 8s linear infinite; }
+      .animate-highlight-orbit-vert { animation: orbit-highlight-vert 10s linear infinite; }
+
+      @keyframes particle-decay {
+        0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+        100% { transform: translate(var(--tw-particle-x, 80px), var(--tw-particle-y, -80px)) scale(0.1) rotate(360deg); opacity: 0; }
+      }
+      .particle-decay { animation: particle-decay var(--tw-particle-dur, 0.75s) cubic-bezier(0.12, 0.82, 0.165, 1) forwards; }
+      
+      /* Custom styles */
+      ::-webkit-scrollbar { width: 6px; }
+      ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
+      ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.6); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      // Lucide simple Icons SVG equivalents to replace lucide-react dependencies
+      const Icons = {
+        Atom: () => <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"></circle><path d="M3 12c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6-9-2.7-9-6Z" transform="rotate(30 12 12)"></path><path d="M3 12c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6-9-2.7-9-6Z" transform="rotate(150 12 12)"></path></svg>,
+        Sparkles: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>,
+        User: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>,
+        TrendingUp: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="m22 7-8.5 8.5-5-5L2 18"></path><path d="M16 7h6v6"></path></svg>,
+        RefreshCw: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M16 3h5v5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 21H3v-5"></path></svg>,
+        Cloud: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M17.5 19A5.5 5.5 0 0 0 18 8.05a7 7 0 0 0-13.9 1A4.5 4.5 0 0 0 5.5 19H17.5Z"></path></svg>,
+        Lock: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>,
+        Award: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="7"></circle><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"></path></svg>,
+        Info: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>,
+        ChevronRight: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="m9 18 6-6-6-6"></path></svg>,
+        Zap: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path></svg>,
+        Clock: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>,
+        Gift: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><rect width="18" height="12" x="3" y="10" rx="2"></rect><path d="M12 10V22"></path><path d="M12 7a3.5 3.5 0 1 0-3.5 3.5c1 0 2.5-.5 3.5-1.5 1 1 2.5 1.5 3.5 1.5A3.5 3.5 0 1 0 12 7Z"></path></svg>,
+        Trophy: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34"></path><path d="M12 2a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z"></path></svg>,
+        Palette: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 14.7255 3.09032 17.1962 4.85857 19C5.03442 19.1786 5.12743 19.4234 5.1054 19.6723L4.92857 21.6714C4.89679 22.0305 5.19702 22.3333 5.5583 22.3333H7.52424C7.75338 22.3333 7.97021 22.2289 8.11314 22.0494L9.36314 20.4869C9.55169 20.2512 9.8434 20.1171 10.1506 20.1251C10.7578 20.1408 11.3694 20.1438 12 22ZM12 22Z"></path><circle cx="7.5" cy="10.5" r="1.5" fill="currentColor"></circle><circle cx="11.5" cy="7.5" r="1.5" fill="currentColor"></circle><circle cx="16.5" cy="9.5" r="1.5" fill="currentColor"></circle></svg>,
+        ChevronsUp: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="m17 11-5-5-5 5"></path><path d="m17 18-5-5-5 5"></path></svg>,
+        Coffee: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="2" x2="6" y2="4"></line><line x1="10" y1="2" x2="10" y2="4"></line><line x1="14" y1="2" x2="14" y2="4"></line></svg>,
+        Check: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"></polyline></svg>,
+        LogOut: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>,
+        Save: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>,
+        Download: ({ className }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      };
+
+      // RAW_ELEMENTS Data from elements.ts
+      const RAW_ELEMENTS = [
+        { n: 1, s: 'H', ko: '수소', en: 'Hydrogen', cat: 'nonmetal', r: 1, c: 1, d: '가장 흔하고 가벼운 원소. 모든 유기 화합물의 기본 원천입니다.' },
+        { n: 2, s: 'He', ko: '헬륨', en: 'Helium', cat: 'noble-gas', r: 1, c: 18, d: '가볍고 반응성이 없는 기체. 별의 핵융합 연료의 심장입니다.' },
+        { n: 3, s: 'Li', ko: '리튬', en: 'Lithium', cat: 'alkali-metal', r: 2, c: 1, d: '가장 가벼운 고체 금속. 리튬 이차전지 산업의 핵심 기재입니다.' },
+        { n: 4, s: 'Be', ko: '베릴륨', en: 'Beryllium', cat: 'alkaline-earth', r: 2, c: 2, d: '가볍고 단단하며 융점이 아주 높아 우주 거울 및 항공 합금에 필수적입니다.' },
+        { n: 5, s: 'B', ko: '붕소', en: 'Boron', cat: 'metalloid', r: 2, c: 13, d: '내열성이 우수한 붕규산 유리를 제조하거나 초정밀 회로 도핑에 쓰입니다.' },
+        { n: 6, s: 'C', ko: '탄소', en: 'Carbon', cat: 'nonmetal', r: 2, c: 14, d: '유기 생명 화학의 기본 주역이며 다이아몬드, 그래핀 등 다양하게 변모합니다.' },
+        { n: 7, s: 'N', ko: '질소', en: 'Nitrogen', cat: 'nonmetal', r: 2, c: 15, d: '지구 대기의 78%를 점유하며 비료 조성 및 냉각용 액체 질소로 기여합니다.' },
+        { n: 8, s: 'O', ko: '산소', en: 'Oxygen', cat: 'nonmetal', r: 2, c: 16, d: '생명의 기식 활동에 중추이며 지지 구조 및 산소 연소를 주도하는 활성 기체입니다.' },
+        { n: 9, s: 'F', ko: '플루오린', en: 'Fluorine', cat: 'nonmetal', r: 2, c: 17, d: '가장 강한 전자기성과 화학 활성을 지녀 충치 보호제와 프론 코팅재에 채택됩니다.' },
+        { n: 10, s: 'Ne', ko: '네온', en: 'Neon', cat: 'noble-gas', r: 2, c: 18, d: '방전 시 은총 주홍붉은색을 빚어 어둠 속 광선을 밝히는 일등 비활성 기체입니다.' },
+        { n: 11, s: 'Na', ko: '나트륨', en: 'Sodium', cat: 'alkali-metal', r: 3, c: 1, d: '무르고 반응성이 대단한 알칼리 금속의 축. 소금 및 생체 전기 조율에 기여합니다.' },
+        { n: 12, s: 'Mg', ko: '마그네슘', en: 'Magnesium', cat: 'alkaline-earth', r: 3, c: 2, d: '엽록소 분자의 기본 정석인 전해 물질이며 초경량 우주 조화 합금재입니다.' },
+        { n: 13, s: 'Al', ko: '알루미늄', en: 'Aluminum', cat: 'post-transition', r: 3, c: 13, d: '가장 실용성 뛰어난 은백 경금속. 음료 캔 구조 틀부터 항공 동체까지 쓰입니다.' },
+        { n: 14, s: 'Si', ko: '규소', en: 'Silicon', cat: 'metalloid', r: 3, c: 14, d: '현대 초미세 인공 정보 지능을 열어젖힌 첨단 실리콘밸리 반도체의 본질입니다.' },
+        { n: 15, s: 'P', ko: '인', en: 'Phosphorus', cat: 'nonmetal', r: 3, c: 15, d: '유전전도체 DNA 구축의 뼈대이며 영구 비뇨 촉진 세례 및 화성 성냥에 활용됩니다.' },
+        { n: 16, s: 'S', ko: '황', en: 'Sulfur', cat: 'nonmetal', r: 3, c: 16, d: '단백질 수려 접힘을 잡아내며 전통적인 흑색 화약 및 농경 황 비료의 바탕이 됩니다.' },
+        { n: 17, s: 'Cl', ko: '염소', en: 'Chlorine', cat: 'nonmetal', r: 3, c: 17, d: '우월한 무균 처리성으로 상수 정수원 및 실생활 세척제의 활성염소 주역입니다.' },
+        { n: 18, s: 'Ar', ko: '아르곤', en: 'Argon', cat: 'noble-gas', r: 3, c: 18, d: '공기 비활성 중 가장 폭넓게 배설되어 고열의 용접 아크 보호 보존풍이 됩니다.' },
+        { n: 19, s: 'K', ko: '칼륨', en: 'Potassium', cat: 'alkali-metal', r: 4, c: 1, d: '바나나 등에 풍부한 필수 활성체. 세포 내 이온 균형을 영속 조절하는 미네랄입니다.' },
+        { n: 20, s: 'Ca', ko: '칼슘', en: 'Calcium', cat: 'alkaline-earth', r: 4, c: 2, d: '뼈대의 주 보강재이며 조개껍질, 시멘트 골벽을 조성하는 단단한 석회 미네랄입니다.' },
+        { n: 21, s: 'Sc', ko: '스칸듐', en: 'Scandium', cat: 'transition-metal', r: 4, c: 3, d: '스펙트럼 광원 가속제이며 알루미늄 극배율 가벼움을 보존 강화하는 고급 합금입니다.' },
+        { n: 22, s: 'Ti', ko: '티타늄', en: 'Titanium', cat: 'transition-metal', r: 4, c: 4, d: '강철만큼 강력하면서 극소 경량성을 갖춘 우주 전투기 및 인공 관절의 여왕입니다.' },
+        { n: 23, s: 'V', ko: '바나듐', en: 'Vanadium', cat: 'transition-metal', r: 4, c: 5, d: '초합금강 연장 품질을 한계 상향해 초정밀 툴 및 기어 프레스를 가능케 합니다.' },
+        { n: 24, s: 'Cr', ko: '크로뮴', en: 'Chromium', cat: 'transition-metal', r: 4, c: 6, d: '윤택한 실버 도감성 주역으로 완벽한 내부식 녹 방지 배제막 크롬 도금재입니다.' },
+        { n: 25, s: 'Mn', ko: '망가니즈', en: 'Manganese', cat: 'transition-metal', r: 4, c: 7, d: '제강 공정 중 기포와 균열을 획기 배제해 내는 강안의 제강 개량 활성재입니다.' },
+        { n: 26, s: 'Fe', ko: '철', en: 'Iron', cat: 'transition-metal', r: 4, c: 8, d: '인류 문명 기둥을 지탱해 온 핵심 하드코어 장인 금속이자 중추 지각 원석입니다.' },
+        { n: 27, s: 'Co', ko: '코발트', en: 'Cobalt', cat: 'transition-metal', r: 4, c: 9, d: '내열 터빈 날개 개량 및 최고급 이차 전지의 충방 양극 성능을 결정하는 금속입니다.' },
+        { n: 28, s: 'Ni', ko: '니켈', en: 'Nickel', cat: 'transition-metal', r: 4, c: 10, d: '동전 주화 및 단단한 영구 자석, 내부식용 스테인리스강에 긴밀히 관장됩니다.' },
+        { n: 29, s: 'Cu', ko: '구리', en: 'Copper', cat: 'transition-metal', r: 4, c: 11, d: '탁월 배가 전단 전도성을 수여 받아 가로세로 시가 배선의 핏줄이 되어 준 고마운 원소입니다.' },
+        { n: 30, s: 'Zn', ko: '아연', en: 'Zinc', cat: 'transition-metal', r: 4, c: 12, d: '강철 기둥의 산소 습기 공격을 완벽 갈겨버리는 차단 코팅 보호제이자 면역 비뇨입니다.' },
+        { n: 31, s: 'Ga', ko: '갈륨', en: 'Gallium', cat: 'post-transition', r: 4, c: 13, d: '체온에서 액체 액화되는 매혹 금속. LED 광학 지상 신개척 스마트 기판입니다.' },
+        { n: 32, s: 'Ge', ko: '저마늄', en: 'Germanium', cat: 'metalloid', r: 4, c: 14, d: '눈에 안 보이는 적외선을 투과해 내는 야간 광학기기 필수 렌즈 소재입니다.' },
+        { n: 33, s: 'As', ko: '비소', en: 'Arsenic', cat: 'metalloid', r: 4, c: 15, d: '독극물 역사 정점에 있으나 오늘날 에피 고효율 박막 첨단 실리콘 제인입니다.' },
+        { n: 34, s: 'Se', ko: '셀레늄', en: 'Selenium', cat: 'nonmetal', r: 4, c: 16, d: '빛에 기 반응 수송하는 고유 물성으로 복사기 드럼 및 보건용 산화억제제입니다.' },
+        { n: 35, s: 'Br', ko: '브로민', en: 'Bromine', cat: 'nonmetal', r: 4, c: 17, d: '상온 유일 붉은 고자극성 기포 액체 비금속 원료로 소화 난연에 크게 장만됩니다.' },
+        { n: 36, s: 'Kr', ko: '크립톤', en: 'Krypton', cat: 'noble-gas', r: 4, c: 18, d: '지평선 너머 안내 빔 튜브 충전 가스로 진귀한 우주 비활성 기체입니다.' },
+        { n: 37, s: 'Rb', ko: '루비듐', en: 'Rubidium', cat: 'alkali-metal', r: 5, c: 1, d: '반응 극렬한 알칼리 원소. 레이저 수냉 시스템 및 초고도 위계 기준입니다.' },
+        { n: 38, s: 'Sr', ko: '스트론튬', en: 'Strontium', cat: 'alkaline-earth', r: 5, c: 2, d: '수정 같은 진강 주홍을 수놓아 불꽃 공작의 아름다움을 이끄는 금속입니다.' },
+        { n: 39, s: 'Y', ko: '이트륨', en: 'Yttrium', cat: 'transition-metal', r: 5, c: 3, d: '전자기장 고강 초전도체 및 고품 해상 카메라 수차 보완 코팅층입니다.' },
+        { n: 40, s: 'Zr', ko: '지르코늄', en: 'Zirconium', cat: 'transition-metal', r: 5, c: 4, d: '원자핵 제어 중성자 보존 벽으로 로 합금 열차 외벽 내부 골조입니다.' },
+        { n: 41, s: 'Nb', ko: '나이오븀', en: 'Niobium', cat: 'transition-metal', r: 5, c: 5, d: '초고밀 강력 부상 열차 극저온 영하 자석을 구축하는 최첨단 지평입니다.' },
+        { n: 42, s: 'Mo', ko: '몰리브데넘', en: 'Molybdenum', cat: 'transition-metal', r: 5, c: 6, d: '마찰 기기 고압 배기 통로를 사수하는 군사 터보강 최고의 내열재입니다.' },
+        { n: 43, s: 'Tc', ko: '테크네튬', en: 'Technetium', cat: 'transition-metal', r: 5, c: 7, d: '합성으로 탄생한 인체 세밀 정점 촬영 일순위 우수 방사 분석 주체입니다.' },
+        { n: 44, s: 'Ru', ko: '루테늄', en: 'Ruthenium', cat: 'transition-metal', r: 5, c: 8, d: '기계적 마멸 극벽을 지탱하며 스마트 칩 간 배선 융합에 고유 기여합니다.' },
+        { n: 45, s: 'Rh', ko: '로듐', en: 'Rhodium', cat: 'transition-metal', r: 5, c: 9, d: '최상의 내부 부착 반사광 귀금속으로 배기가스 청정 촉매의 제왕입니다.' },
+        { n: 46, s: 'Pd', ko: '팔라듐', en: 'Palladium', cat: 'transition-metal', r: 5, c: 10, d: '수소 가스 압도 대량 저장하는 수납 융제 필터로 우수한 충전 차량 소재입니다.' },
+        { n: 47, s: 'Ag', ko: '은', en: 'Silver', cat: 'transition-metal', r: 5, c: 11, d: '열전도가 압도적이며 우수한 거울 반사를 자급하는 전통 명가입니다.' },
+        { n: 48, s: 'Cd', ko: '카드뮴', en: 'Cadmium', cat: 'transition-metal', r: 5, c: 12, d: '독성 제지가 심하지만 튼튼 접치판 항공 완충 방청 코팅에 장만됩니다.' },
+        { n: 49, s: 'In', ko: '인듐', en: 'Indium', cat: 'post-transition', r: 5, c: 13, d: '전기가 통하는 스마트 투명 ITO 필름으로 디스플레이를 가속 기동합니다.' },
+        { n: 50, s: 'Sn', ko: '주석', en: 'Tin', cat: 'post-transition', r: 5, c: 14, d: '청동기 문화 원천이자 부식 안 되는 통조림 차폐 캔의 영구 실드입니다.' },
+        { n: 51, s: 'Sb', ko: '안티모니', en: 'Antimony', cat: 'metalloid', r: 5, c: 15, d: '납 격벽 장수명을 개선 보강하고 내열 섬유 제품에 긴요이 보강됩니다.' },
+        { n: 52, s: 'Te', ko: '텔루륨', en: 'Tellurium', cat: 'metalloid', r: 5, c: 16, d: '금 아래 귀중 자투리로 정밀 박막 지반 가속 광태양 집적지 성분입니다.' },
+        { n: 53, s: 'I', ko: '아이오딘', en: 'Iodine', cat: 'nonmetal', r: 5, c: 17, d: '소독 작용으로 전신 위생을 구원하는 긴급 갑상 보호 필수 보라 원광입니다.' },
+        { n: 54, s: 'Xe', ko: '크세논', en: 'Xenon', cat: 'noble-gas', r: 5, c: 18, d: '묵직한 질량 방출로 초속 위성 추진 전극 가속 기류를 만드는 연료입니다.' },
+        { n: 55, s: 'Cs', ko: '세슘', en: 'Cesium', cat: 'alkali-metal', r: 6, c: 1, d: '극진 진동 주파수로 전 우주 1초 정밀 시계 정의를 세우는 알칼리입니다.' },
+        { n: 56, s: 'Ba', ko: '바륨', en: 'Barium', cat: 'alkaline-earth', r: 6, c: 2, d: '위장 내부 조영 스캔 촬영 조강용이며 영롱한 초록 불꽃에 쓰입니다.' },
+        { n: 72, s: 'Hf', ko: '하프늄', en: 'Hafnium', cat: 'transition-metal', r: 6, c: 4, d: '중성자 포획 및 극세 나노 절연막 게이트 보전용 기장 전이 물질입니다.' },
+        { n: 73, s: 'Ta', ko: '탄탈럼', en: 'Tantalum', cat: 'transition-metal', r: 6, c: 5, d: '인체 무독 커패시터 주역이자 보청 임프란트 핀 조림에 기여합니다.' },
+        { n: 74, s: 'W', ko: '텅스텐', en: 'Tungsten', cat: 'transition-metal', r: 6, c: 6, d: '모든 금속 중 최고 융점. 전구 심선 및 고강도 장갑 파괴탄 봉입니다.' },
+        { n: 75, s: 'Re', ko: '레늄', en: 'Rhenium', cat: 'transition-metal', r: 6, c: 7, d: '고온 비행 터보 슈 레이저 엔진 실드 전면 보호 귀금속입니다.' },
+        { n: 76, s: 'Os', ko: '오스뮴', en: 'Osmium', cat: 'transition-metal', r: 6, c: 8, d: '밀도 최강의 우주 중금속으로 단단한 만년필 촉 장식에 쓰이는 재료입니다.' },
+        { n: 77, s: 'Ir', ko: '이리듐', en: 'Iridium', cat: 'transition-metal', r: 6, c: 9, d: '대혜성 지면 격파 증빙이며, 최고 내부식 가치 고대 지질 멸종 좌표입니다.' },
+        { n: 78, s: 'Pt', ko: '백금', en: 'Platinum', cat: 'transition-metal', r: 6, c: 10, d: '수소 전지 반응을 완벽 촉매하여 친환경 수소 인류 미래를 개화합니다.' },
+        { n: 79, s: 'Au', ko: '금', en: 'Gold', cat: 'transition-metal', r: 6, c: 11, d: '찬란 광택과 변치 않는 번영의 상징이자 최고 연성의 고가 도선입니다.' },
+        { n: 80, s: 'Hg', ko: '수은', en: 'Mercury', cat: 'post-transition', r: 6, c: 12, d: '상온 액체 금속. 기압 세부 조정 및 수많은 전극 기재 유동제입니다.' },
+        { n: 81, s: 'Tl', ko: '탈륨', en: 'Thallium', cat: 'post-transition', r: 6, c: 13, d: '우수 냉각 소자 및 적외선 차열 소자 장식에 정렬되는 청막입니다.' },
+        { n: 82, s: 'Pb', ko: '납', en: 'Lead', cat: 'post-transition', r: 6, c: 14, d: '유해 엑스선 방사를 안전 봉인하는 중금 가디언이자 재순환 배터리입니다.' },
+        { n: 83, s: 'Bi', ko: '비스무트', en: 'Bismuth', cat: 'post-transition', r: 6, c: 15, d: '인체 무해한 영롱한 사각 금속 오지 결정탑을 만드는 인공 원소입니다.' },
+        { n: 84, s: 'Po', ko: '폴로늄', en: 'Polonium', cat: 'metalloid', r: 6, c: 16, d: '퀴리부인 고국 보전 칭호이며 극강 무개 방사 제전 장치에 활용됩니다.' },
+        { n: 85, s: 'At', ko: '아스타틴', en: 'Astatine', cat: 'metalloid', r: 6, c: 17, d: '찰나의 소멸 가치를 품은 할로젠 중핵 암 투사 구원의 기재입니다.' },
+        { n: 86, s: 'Rn', ko: '라돈', en: 'Radon', cat: 'noble-gas', r: 6, c: 18, d: '지반 누기 기조 환기 미비 시 집적 우려되는 천연 불활 방사 가스입니다.' },
+        { n: 87, s: 'Fr', ko: '프랑슘', en: 'Francium', cat: 'alkali-metal', r: 7, c: 1, d: '폭발적 자가 붕괴로 흔적을 금세 자진 소모하는 희귀 알칼리 원소입니다.' },
+        { n: 88, s: 'Ra', ko: '라듐', en: 'Radium', cat: 'alkaline-earth', r: 7, c: 2, d: '광채를 발휘하는 정점 신비광으로 고강 암세포 격살 의학입니다.' },
+        { n: 104, s: 'Rf', ko: '러더포듐', en: 'Rutherfordium', cat: 'transition-metal', r: 7, c: 4, d: '핵물리학자 러더퍼드를 칭송하며 가속 충격으로 소출해 낸 원소입니다.' },
+        { n: 105, s: 'Db', ko: '두브늄', en: 'Dubnium', cat: 'transition-metal', r: 7, c: 5, d: '러시아 핵 탐 연구소의 이름을 헌정 수여받은 초중 원소 제국입니다.' },
+        { n: 106, s: 'Sg', ko: '시보귬', en: 'Seaborgium', cat: 'transition-metal', r: 7, c: 6, d: '시보그 박사의 서체를 헌정한 가용 자발 방사 융합 종입니다.' },
+        { n: 107, s: 'Bh', ko: '보륨', en: 'Bohrium', cat: 'transition-metal', r: 7, c: 7, d: '양자의 핵심 대의 보어를 기념 기려 도출한 초중기 합성체입니다.' },
+        { n: 108, s: 'Hs', ko: '하슘', en: 'Hassium', cat: 'transition-metal', r: 7, c: 8, d: '헤센을 기리는 미소 중핵 에너지 물리 격돌 종착 소출입니다.' },
+        { n: 109, s: 'Mt', ko: '마이트너륨', en: 'Meitnerium', cat: 'transition-metal', r: 7, c: 9, d: '리제 마이트너에 헌정하여 원자로 연구의 깊이를 수호 기립니다.' },
+        { n: 110, s: 'Ds', ko: '다름슈타튬', en: 'Darmstadtium', cat: 'transition-metal', r: 7, c: 10, d: '다름슈타트 기관에서 충격 합성에 성공한 우수 과속 원광입니다.' },
+        { n: 111, s: 'Rg', ko: '뢴트게늄', en: 'Roentgenium', cat: 'transition-metal', r: 7, c: 11, d: '의료 광파 개혁 뢴트겐을 찬송하는 인위 핵융합 생성원입니다.' },
+        { n: 112, s: 'Cn', ko: '코페르니슘', en: 'Copernicium', cat: 'transition-metal', r: 7, c: 12, d: '대지 지동설 우주를 구명한 코페르니쿠스의 성명을 영원히 찬양합니다.' },
+        { n: 113, s: 'Nh', ko: '니호늄', en: 'Nihonium', cat: 'post-transition', r: 7, c: 13, d: '동양 최초 공식 발견에 안보 합의 등재된 합성 가속 원광입니다.' },
+        { n: 114, s: 'Fl', ko: '플레로뮴', en: 'Flerovium', cat: 'post-transition', r: 7, c: 14, d: '플레로프 원자 중핵 반응 연구소의 공을 불휴 기리는 원소입니다.' },
+        { n: 115, s: 'Mc', ko: '모스코뮴', en: 'Moscovium', cat: 'post-transition', r: 7, c: 15, d: '모스크바 연계 에너지 가속 융합 실마리를 칭송하는 7기 금속입니다.' },
+        { n: 116, s: 'Lv', ko: '리버모륨', en: 'Livermorium', cat: 'post-transition', r: 7, c: 16, d: '리버모어 물리의 가속 관문 도출 공헌을 상찬한 영예물입니다.' },
+        { n: 117, s: 'Ts', ko: '테네신', en: 'Tennessine', cat: 'metalloid', r: 7, c: 17, d: '초중물 가속 축적 공급을 책임져 한계 지평을 올린 시 도정입니다.' },
+        { n: 118, s: 'Og', ko: '오가네손', en: 'Oganesson', cat: 'noble-gas', r: 7, c: 18, d: '주기율 대미의 완결점. 정점 오가네시안 전설의 마감입니다.' },
+        // Lanthanides
+        { n: 57, s: 'La', ko: '란타넘', en: 'Lanthanum', cat: 'lanthanide-actinide', r: 9, c: 4, d: '란타넘족 가문 개척자. 고급 광학 완곡 왜곡 보강에 쓰입니다.' },
+        { n: 58, s: 'Ce', ko: '세륨', en: 'Cerium', cat: 'lanthanide-actinide', r: 9, c: 5, d: '배기정화 및 라이터 마찰 불꽃 도출에 탁월한 보존 희토류입니다.' },
+        { n: 59, s: 'Pr', ko: '프라세오디뮴', en: 'Praseodymium', cat: 'lanthanide-actinide', r: 9, c: 6, d: '보호 안경 특수막 색조 및 영롱한 청록 도자기 광원에 필수입니다.' },
+        { n: 60, s: 'Nd', ko: '네오디뮴', en: 'Neodymium', cat: 'lanthanide-actinide', r: 9, c: 7, d: '최강 자성체. 전기차 및 오디오 스피커 성능 혁신 주역입니다.' },
+        { n: 61, s: 'Pm', ko: '프로메튬', en: 'Promethium', cat: 'lanthanide-actinide', r: 9, c: 8, d: '신화의 불로 작명된 단명 초장기 형광 에센스 배터리입니다.' },
+        { n: 62, s: 'Sm', ko: '사마륨', en: 'Samarium', cat: 'lanthanide-actinide', r: 9, c: 9, d: '온도가 높은 극한 실드 자성 및 뼈 질환 타깃 치유제입니다.' },
+        { n: 63, s: 'Eu', ko: '유로퓸', en: 'Europium', cat: 'lanthanide-actinide', r: 9, c: 10, d: '차세대 디바이스 화면에 붉은 선홍색 전광 형광을 주는 마술입니다.' },
+        { n: 64, s: 'Gd', ko: '가돌리늄', en: 'Gadolinium', cat: 'lanthanide-actinide', r: 9, c: 11, d: '자성이 탁성해 MRI 화질 캡처 인자를 증강하는 일수 감지입니다.' },
+        { n: 65, s: 'Tb', ko: '터븀', en: 'Terbium', cat: 'lanthanide-actinide', r: 9, c: 12, d: '음파 스피커 고품 진동 특질 변형 계기를 조율하는 자재입니다.' },
+        { n: 66, s: 'Dy', ko: '디스프로슘', en: 'Dysprosium', cat: 'lanthanide-actinide', r: 9, c: 13, d: '고온 속 자성 풀림 방어막이자 전기 구동 핵심 전지 합금입니다.' },
+        { n: 67, s: 'Ho', ko: '홀뮴', en: 'Holmium', cat: 'lanthanide-actinide', r: 9, c: 14, d: '특출 자속 포화성으로 현대 외과 수술 레이저 도구 코어입니다.' },
+        { n: 68, s: 'Er', ko: '어븀', en: 'Erbium', cat: 'lanthanide-actinide', r: 9, c: 15, d: '바다 밑 광케이블 신속 증폭 앰프 주역으로 인터넷을 잇습니다.' },
+        { n: 69, s: 'Tm', ko: '툴륨', en: 'Thulium', cat: 'lanthanide-actinide', r: 9, c: 16, d: '진귀한 메인 광학 탐침 및 휴대형 골스캔 기기 추진원입니다.' },
+        { n: 70, s: 'Yb', ko: '이터븀', en: 'Ytterbium', cat: 'lanthanide-actinide', r: 9, c: 17, d: '지진 측정 물리 탐사 센싱 및 원자 광시계 연구 유산입니다.' },
+        { n: 71, s: 'Lu', ko: '루테튬', en: 'Lutetium', cat: 'lanthanide-actinide', r: 9, c: 18, d: '가장 비싸고 정제 곤란한 최고 희소성 분석 스펙트럼 표지액입니다.' },
+        // Actinides
+        { n: 89, s: 'Ac', ko: '악타늄', en: 'Actinium', cat: 'lanthanide-actinide', r: 10, c: 4, d: '은청색 방사광으로 유해 암만 정밀 격살하는 의학 타깃소입니다.' },
+        { n: 90, s: 'Th', ko: '토륨', en: 'Thorium', cat: 'lanthanide-actinide', r: 10, c: 5, d: '우라늄 대비 수배 안전한 청정 차세대 무용융로 그린 열원입니다.' },
+        { n: 91, s: 'Pa', ko: '프로트악타늄', en: 'Protactinium', cat: 'lanthanide-actinide', r: 10, c: 6, d: '지구에 한 숟갈 분량만 보존되는 신기 극미 붕괴 화물입니다.' },
+        { n: 92, s: 'U', ko: '우라늄', en: 'Uranium', cat: 'lanthanide-actinide', r: 10, c: 7, d: '연쇄적 핵분열로 대규모 발전을 선사하는 원자 문명 연료입니다.' },
+        { n: 93, s: 'Np', ko: '넵투늄', en: 'Neptunium', cat: 'lanthanide-actinide', r: 10, h: 8, c: 8, d: '우라늄 붕괴 분석 전위 관리가 쉬운 합성 원자로 측정용입니다.' },
+        { n: 94, s: 'Pu', ko: '플루토늄', en: 'Plutonium', cat: 'lanthanide-actinide', r: 10, c: 9, d: '심행성 탐사 원정 추진용 원자 배터리 및 고에너지 군사용입니다.' },
+        { n: 95, s: 'Am', ko: '아메리슘', en: 'Americium', cat: 'lanthanide-actinide', r: 10, c: 10, d: '연기 밀도를 고도 탐침하는 우수 가정 소방용 화량 원소입니다.' },
+        { n: 96, s: 'Cm', ko: '퀴륨', en: 'Curium', cat: 'lanthanide-actinide', r: 10, c: 11, d: '화성 탐사 로봇의 전방 암체 표면 원광 엑스레이 분석용입니다.' },
+        { n: 97, s: 'Bk', ko: '버클륨', en: 'Berkelium', cat: 'lanthanide-actinide', r: 10, c: 12, d: '버클리 연구 학파 공헌물. 무거운 초중원소 생성 과녁입니다.' },
+        { n: 98, s: 'Cf', ko: '캘리포늄', en: 'Californium', cat: 'lanthanide-actinide', r: 10, c: 13, d: '정밀 중성자원으로 동체 금속 미세 실시간 균열 비파괴 검사입니다.' },
+        { n: 99, s: 'Es', ko: '아인슈타늄', en: 'Einsteinium', cat: 'lanthanide-actinide', r: 10, c: 14, d: '위대한 상대성 거장 성명을 하사받은 고에너지 합성 원핵입니다.' },
+        { n: 100, s: 'Fm', ko: '페르뮴', en: 'Fermium', cat: 'lanthanide-actinide', r: 10, c: 15, d: '중성자 포획 노정에서 도출된 원자력 대부 페르미 칭송물입니다.' },
+        { n: 101, s: 'Md', ko: '멘델레븀', en: 'Mendelevium', cat: 'lanthanide-actinide', r: 10, c: 16, d: '원 주기 지표 뼈대를 창대한 멘델레예프를 경배하는 원소입니다.' },
+        { n: 102, s: 'No', ko: '노벨륨', en: 'Nobelium', cat: 'lawrencium', cat: 'lanthanide-actinide', r: 10, c: 17, d: '폭약 전설이자 재단 창립자 알프레드 노벨을 위령한 물질입니다.' },
+        { n: 103, s: 'Lr', ko: '로렌슘', en: 'Lawrencium', cat: 'lanthanide-actinide', r: 10, c: 18, d: '원자 가속기 개발자 로렌스를 추대 보전하는 악타늄 가문 종착역입니다.' }
+      ];
+
+      const CATEGORY_NAMES = {
+        nonmetal: '비금속',
+        'noble-gas': '비활성 기체',
+        'alkali-metal': '알칼리 금속',
+        'alkaline-earth': '알칼리 토금속',
+        metalloid: '준금속',
+        'post-transition': '전이후 금속',
+        'transition-metal': '전이 금속',
+        'lanthanide-actinide': '란타넘/악타늄족'
+      };
+
+      const CATEGORY_COLORS = {
+        nonmetal: { bg: 'bg-cyan-950/80', border: 'border-cyan-500', text: 'text-cyan-400', lightBg: 'bg-cyan-500/20' },
+        'noble-gas': { bg: 'bg-purple-950/80', border: 'border-purple-500', text: 'text-purple-400', lightBg: 'bg-purple-500/20' },
+        'alkali-metal': { bg: 'bg-rose-950/80', border: 'border-rose-500', text: 'text-rose-400', lightBg: 'bg-rose-500/20' },
+        'alkaline-earth': { bg: 'bg-amber-950/80', border: 'border-amber-500', text: 'text-amber-400', lightBg: 'bg-amber-500/20' },
+        metalloid: { bg: 'bg-emerald-950/80', border: 'border-emerald-500', text: 'text-emerald-400', lightBg: 'bg-emerald-500/20' },
+        'post-transition': { bg: 'bg-sky-950/80', border: 'border-sky-500', text: 'text-sky-400', lightBg: 'bg-sky-500/20' },
+        'transition-metal': { bg: 'bg-blue-950/80', border: 'border-blue-500', text: 'text-blue-400', lightBg: 'bg-blue-500/20' },
+        'lanthanide-actinide': { bg: 'bg-fuchsia-950/80', border: 'border-fuchsia-500', text: 'text-fuchsia-400', lightBg: 'bg-fuchsia-500/20' }
+      };
+
+      const LIGHT_CATEGORY_COLORS = {
+        nonmetal: { bg: 'bg-cyan-50/90', border: 'border-cyan-300', text: 'text-cyan-700', textMuted: 'text-cyan-600', lightBg: 'bg-cyan-100/40' },
+        'noble-gas': { bg: 'bg-purple-50/90', border: 'border-purple-300', text: 'text-purple-700', textMuted: 'text-purple-600', lightBg: 'bg-purple-100/40' },
+        'alkali-metal': { bg: 'bg-rose-50/90', border: 'border-rose-300', text: 'text-rose-700', textMuted: 'text-rose-600', lightBg: 'bg-rose-100/40' },
+        'alkaline-earth': { bg: 'bg-amber-50/90', border: 'border-amber-300', text: 'text-amber-700', textMuted: 'text-amber-600', lightBg: 'bg-amber-100/40' },
+        metalloid: { bg: 'bg-emerald-50/90', border: 'border-emerald-300', text: 'text-emerald-700', textMuted: 'text-emerald-600', lightBg: 'bg-emerald-100/40' },
+        'post-transition': { bg: 'bg-sky-50/90', border: 'border-sky-300', text: 'text-sky-700', textMuted: 'text-sky-600', lightBg: 'bg-sky-100/40' },
+        'transition-metal': { bg: 'bg-blue-50/90', border: 'border-blue-300', text: 'text-blue-700', textMuted: 'text-blue-600', lightBg: 'bg-blue-100/40' },
+        'lanthanide-actinide': { bg: 'bg-fuchsia-50/90', border: 'border-fuchsia-300', text: 'text-fuchsia-700', textMuted: 'text-fuchsia-600', lightBg: 'bg-fuchsia-100/40' }
+      };
+
+      const getBaseCostForNumber = (num) => {
+        if (num === 1) return 25;
+        if (num === 2) return 350;
+        if (num === 3) return 3000;
+        const base = 3000;
+        const ratio = 10.5 - (num * 0.015);
+        return Math.round(base * Math.pow(Math.max(6.8, ratio), num - 3));
+      };
+
+      const getBaseCpsForNumber = (num, cost) => {
+        if (num === 1) return 0.2;
+        if (num === 2) return 2.5;
+        if (num === 3) return 20;
+        const ratio = 14 + (num * 0.08);
+        return Math.round((cost / ratio) * 10) / 10;
+      };
+
+      const ELEMENTS = RAW_ELEMENTS.map(item => {
+        const baseCost = getBaseCostForNumber(item.n);
+        const baseCps = getBaseCpsForNumber(item.n, baseCost);
+        return {
+          number: item.n,
+          symbol: item.s,
+          nameKo: item.ko,
+          nameEn: item.en,
+          category: item.cat,
+          baseCost,
+          baseCps,
+          row: item.r,
+          col: item.c,
+          description: item.d
+        };
+      });
+
+      const SKINS = [
+        {
+          id: 'slate',
+          name: '클래식 슬레이트 (Slate)',
+          desc: '원소 주기율표 본연의 신비로움을 담은 기본 인디고-슬레이트 미니멀 테마',
+          className: 'bg-slate-900 border-slate-800 text-slate-100',
+          requiresPrestige: 0,
+          gradient: 'from-cyan-600 to-teal-500',
+          bgStyle: 'bg-slate-50 text-slate-800 selection:bg-cyan-100 selection:text-cyan-800',
+          headerBg: 'bg-white/90 text-slate-800 border-slate-200',
+          cardBg: 'bg-white border-slate-200 shadow-sm text-slate-800',
+          itemCardBg: 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100',
+          accentColor: 'text-cyan-600',
+          glowColor: 'shadow-cyan-500/20',
+          btnPrimary: 'bg-gradient-to-r from-cyan-600 to-teal-500 text-white hover:brightness-110 shadow-cyan-500/10 hover:shadow-cyan-500/20',
+          tagClass: 'bg-slate-100 border-slate-200 text-slate-600',
+          textPrimary: 'text-slate-900',
+          textSecondary: 'text-slate-600',
+          textTertiary: 'text-slate-400',
+        },
+        {
+          id: 'neon',
+          name: '사이버 네온 (Cyber Neon)',
+          desc: '1회차 돌파 시 영구 잠금 해제. 네온 게이트와 핫핑크 레이저 에너지를 적용하는 밤 모드 스타일',
+          className: 'bg-purple-900 border-pink-800 text-purple-100',
+          requiresPrestige: 1,
+          gradient: 'from-pink-500 via-purple-600 to-cyan-500',
+          bgStyle: 'bg-zinc-950 text-zinc-100 selection:bg-pink-900 selection:text-pink-100 dark',
+          headerBg: 'bg-zinc-900/90 text-zinc-100 border-zinc-800',
+          cardBg: 'bg-zinc-900 border-zinc-800 shadow-[0_0_15px_rgba(236,72,153,0.1)] text-zinc-100',
+          itemCardBg: 'bg-zinc-900 border-zinc-800 text-zinc-200 hover:border-pink-500/40 hover:bg-zinc-900/80',
+          accentColor: 'text-pink-500',
+          glowColor: 'shadow-pink-500/30',
+          btnPrimary: 'bg-gradient-to-r from-pink-500 to-purple-600 text-white hover:brightness-110 shadow-pink-500/20 shadow-pink-500/30',
+          tagClass: 'bg-zinc-900 border-zinc-800 text-pink-400',
+          textPrimary: 'text-zinc-100',
+          textSecondary: 'text-zinc-400',
+          textTertiary: 'text-zinc-500',
+        },
+        {
+          id: 'luxury',
+          name: '황금빛 연금술정 (Alchemy Gold)',
+          desc: '2회차 돌파 시 영구 잠금 해제. 현자의 돌(Alchemist Stone)을 향하는 무상의 럭셔리 골드 오라 테마',
+          className: 'bg-amber-900 border-amber-850 text-amber-100',
+          requiresPrestige: 2,
+          gradient: 'from-amber-500 to-yellow-500',
+          bgStyle: 'bg-[#fffffc] text-amber-950 selection:bg-amber-100 selection:text-amber-900',
+          headerBg: 'bg-amber-50/90 text-amber-950 border-amber-200',
+          cardBg: 'bg-[#fdfbf7] border-amber-500/20 shadow-md shadow-amber-950/5 text-amber-950',
+          itemCardBg: 'bg-amber-50/50 border-amber-200 text-amber-950 hover:bg-amber-100/50',
+          accentColor: 'text-amber-700',
+          glowColor: 'shadow-amber-500/20',
+          btnPrimary: 'bg-gradient-to-r from-amber-600 to-yellow-500 text-white hover:brightness-110 shadow-amber-500/10 shadow-amber-500/20',
+          tagClass: 'bg-amber-50 border-amber-100 text-amber-700',
+          textPrimary: 'text-amber-950',
+          textSecondary: 'text-amber-800',
+          textTertiary: 'text-amber-600',
+        }
+      ];
+
+      function formatValue(val) {
+        if (!val || isNaN(val)) return '0';
+        if (val < 1000) return val.toFixed(1).replace(/\.0$/, '');
+        const i = Math.floor(Math.log10(val) / 3);
+        const formatted = (val / Math.pow(10, i * 3)).toFixed(2);
+        let temp = i - 1;
+        let suffix = '';
+        while (temp >= 0) {
+          suffix = String.fromCharCode((temp % 26) + 97) + suffix;
+          temp = Math.floor(temp / 26) - 1;
+        }
+        return `${formatted.replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')} ${suffix}`;
+      }
+
+      function AtomVisualizer({ element, isClicking }) {
+        const getElectronConfig = (num) => {
+          if (num <= 0) return [1];
+          if (num === 1) return [1];
+          if (num === 2) return [2];
+          if (num >= 3 && num <= 10) return [2, num - 2];
+          if (num >= 11 && num <= 18) return [2, 8, num - 10];
+          if (num >= 19 && num <= 36) {
+            const rest = num - 18;
+            if (rest === 1) return [2, 8, 8, 1];
+            if (rest === 2) return [2, 8, 8, 2];
+            if (rest >= 3 && rest <= 12) {
+              if (num === 24) return [2, 8, 13, 1];
+              if (num === 29) return [2, 8, 18, 1];
+              return [2, 8, 8 + (rest - 2), 2];
+            }
+            return [2, 8, 18, rest - 10];
+          }
+          if (num >= 37 && num <= 54) {
+            const rest = num - 36;
+            if (rest === 1) return [2, 8, 18, 8, 1];
+            if (rest === 2) return [2, 8, 18, 8, 2];
+            if (rest >= 3 && rest <= 12) {
+              if (num === 41) return [2, 8, 18, 12, 1];
+              if (num === 42) return [2, 8, 18, 13, 1];
+              if (num === 44) return [2, 8, 18, 15, 1];
+              if (num === 45) return [2, 8, 18, 16, 1];
+              if (num === 46) return [2, 8, 18, 18];
+              if (num === 47) return [2, 8, 18, 18, 1];
+              return [2, 8, 18, 8 + (rest - 2), 2];
+            }
+            return [2, 8, 18, 18, rest - 10];
+          }
+          if (num >= 55 && num <= 86) {
+            const rest = num - 54;
+            if (rest === 1) return [2, 8, 18, 18, 8, 1];
+            if (rest === 2) return [2, 8, 18, 18, 8, 2];
+            if (rest >= 3 && rest <= 26) {
+              if (num === 57) return [2, 8, 18, 18, 9, 2];
+              if (num === 58) return [2, 8, 18, 19, 9, 2];
+              if (num === 64) return [2, 8, 18, 25, 9, 2];
+              if (num === 71) return [2, 8, 18, 32, 9, 2];
+              if (num === 78) return [2, 8, 18, 32, 17, 1];
+              if (num === 79) return [2, 8, 18, 32, 18, 1];
+              if (num > 58 && num < 71) return [2, 8, 18, 18 + (num - 57), 8, 2];
+              return [2, 8, 18, 32, 8 + (num - 71), 2];
+            }
+            return [2, 8, 18, 32, 18, rest - 18];
+          }
+          if (num >= 87) {
+            const rest = num - 86;
+            if (rest === 1) return [2, 8, 18, 32, 18, 8, 1];
+            if (rest === 2) return [2, 8, 18, 32, 18, 8, 2];
+            if (rest >= 3 && rest <= 17) return [2, 8, 18, 32, 18 + (rest - 2), 9, 2];
+            return [2, 8, 18, 32, 32, 8 + (rest - 17), 2];
+          }
+          return [2, 8, 18, 32, 18, 8];
+        };
+
+        const electronConfig = getElectronConfig(element.number);
+        const colors = CATEGORY_COLORS[element.category] || CATEGORY_COLORS['nonmetal'];
+
+        const getDropShadowColor = (category) => {
+          switch (category) {
+            case 'nonmetal': return '#22d3ee';
+            case 'noble-gas': return '#c084fc';
+            case 'alkali-metal': return '#f43f5e';
+            case 'alkaline-earth': return '#fbbf24';
+            case 'metalloid': return '#34d399';
+            case 'post-transition': return '#38bdf8';
+            case 'transition-metal': return '#60a5fa';
+            case 'lanthanide-actinide': return '#f472b6';
+            default: return '#22d3ee';
+          }
+        };
+
+        const glowColorStr = getDropShadowColor(element.category);
+        const numShells = electronConfig.length;
+        const highlightOrbits = [
+          { className: 'animate-highlight-orbit-cw', radius: 125, particleCount: 3 },
+          { className: 'animate-highlight-orbit-ccw', radius: 145, particleCount: 3 },
+          { className: 'animate-highlight-orbit-vert', radius: 105, particleCount: 2 }
+        ];
+
+        return (
+          <div className="relative w-80 h-80 flex items-center justify-center select-none" style={{ perspective: '800px' }}>
+            <div className={`absolute w-72 h-72 rounded-full duration-700 blur-3xl opacity-25 ${colors.lightBg} animate-pulse`} />
+            
+            {highlightOrbits.map((orb, index) => (
+              <div
+                key={index}
+                className={`absolute top-1/2 left-1/2 rounded-full border border-double pointer-events-none ${orb.className}`}
+                style={{
+                  width: `${orb.radius * 2}px`,
+                  height: `${orb.radius * 2}px`,
+                  borderColor: `${glowColorStr}3d`,
+                  boxShadow: `0 0 8px ${glowColorStr}1c, inset 0 0 8px ${glowColorStr}10`,
+                }}
+              >
+                {Array.from({ length: orb.particleCount }).map((_, pIdx) => {
+                  const angleDeg = (360 / orb.particleCount) * pIdx;
+                  const angleRad = (angleDeg * Math.PI) / 180;
+                  const x = orb.radius + orb.radius * Math.cos(angleRad) - 3.5;
+                  const y = orb.radius + orb.radius * Math.sin(angleRad) - 3.5;
+                  return (
+                    <div
+                      key={pIdx}
+                      className="absolute rounded-full"
+                      style={{
+                        left: `${x}px`,
+                        top: `${y}px`,
+                        width: '7px',
+                        height: '7px',
+                        backgroundColor: '#ffffff',
+                        boxShadow: `0 0 10px #ffffff, 0 0 20px ${glowColorStr}`,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+
+            {electronConfig.map((electronCount, ringIndex) => {
+              const minRadius = 64;
+              const maxRadius = 160;
+              const radius = numShells > 1
+                ? minRadius + (ringIndex / (numShells - 1)) * (maxRadius - minRadius)
+                : 86;
+              const orbitSelectorClass = `animate-orbit-${ringIndex + 1}${isClicking ? '-fast' : ''}`;
+
+              return (
+                <div
+                  key={ringIndex}
+                  className={`absolute top-1/2 left-1/2 rounded-full border border-dashed pointer-events-none transition-all duration-300 opacity-55 ${orbitSelectorClass}`}
+                  style={{
+                    width: `${radius * 2}px`,
+                    height: `${radius * 2}px`,
+                    borderColor: `${glowColorStr}50`,
+                  }}
+                >
+                  {Array.from({ length: electronCount }).map((_, eIdx) => {
+                    const angleDeg = (360 / electronCount) * eIdx;
+                    const angleRad = (angleDeg * Math.PI) / 180;
+                    const x = radius + radius * Math.cos(angleRad) - 5.5;
+                    const y = radius + radius * Math.sin(angleRad) - 5.5;
+                    return (
+                      <div
+                        key={eIdx}
+                        className="absolute rounded-full flex items-center justify-center"
+                        style={{
+                          left: `${x}px`,
+                          top: `${y}px`,
+                          width: '11px',
+                          height: '11px',
+                          backgroundColor: glowColorStr,
+                          boxShadow: `0 0 14px ${glowColorStr}, inset 0 0 5px #ffffff`,
+                        }}
+                      >
+                        <div className="w-[4px] h-[4px] rounded-full bg-white" />
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+
+            <div
+              className={`relative z-10 w-24 h-24 rounded-full flex flex-col items-center justify-center border-2 shadow-2xl transition-all duration-150 ${colors.bg} ${colors.border} ${isClicking ? 'animate-nucleus' : 'animate-glow-pulse'}`}
+              style={{ boxShadow: `0 0 30px ${glowColorStr}, inset 0 0 15px rgba(255,255,255,0.25)` }}
+            >
+              <span className="text-[10px] font-mono opacity-80 text-slate-100">No. {element.number}</span>
+              <span className="text-3xl font-extrabold tracking-tight text-white mt-0.5">{element.symbol}</span>
+              <span className="text-xs font-semibold text-slate-200 mt-0.5">{element.nameKo}</span>
+              <div className="absolute -bottom-2.5 px-2 py-0.5 rounded-full bg-slate-950/90 border border-slate-800 text-[9px] font-mono text-cyan-400 font-bold tracking-wider shadow-md">
+                {electronConfig.join(' · ')}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function App() {
+        const [energy, setEnergy] = useState(0);
+        const [maxEnergy, setMaxEnergy] = useState(0);
+        const [cumulativeEnergy, setCumulativeEnergy] = useState(0);
+        const [levels, setLevels] = useState({ 1: 1 });
+        const [focusedElementNum, setFocusedElementNum] = useState(1);
+        const [nickname, setNickname] = useState('익명의 원자학자');
+        const [sessionClicks, setSessionClicks] = useState(0);
+        const [prestigeCount, setPrestigeCount] = useState(0);
+        const [currentSkin, setCurrentSkin] = useState('slate');
+        const [activeTab, setActiveTab] = useState('periodic');
+        const [shopFilter, setShopFilter] = useState('all');
+        const [sortBy, setSortBy] = useState('number');
+        const [supernovaTimeLeft, setSupernovaTimeLeft] = useState(0);
+        const [supernovaCooldown, setSupernovaCooldown] = useState(0);
+        const [autoSupernova, setAutoSupernova] = useState(false);
+        const [isClicking, setIsClicking] = useState(false);
+        const [floaters, setFloaters] = useState([]);
+        const [upgradeParticles, setUpgradeParticles] = useState([]);
+        const [offlineReward, setOfflineReward] = useState(null);
+        const [showDailyModal, setShowDailyModal] = useState(false);
+        const [showPrestigeConfirm, setShowPrestigeConfirm] = useState(false);
+        const [showPrestigeCelebration, setShowPrestigeCelebration] = useState(false);
+        const [chainFusionTimeLeft, setChainFusionTimeLeft] = useState(0);
+        const [currentFusionsSec, setCurrentFusionsSec] = useState(0);
+
+        const clicksThisSecond = useRef(0);
+        const manualClickTimestamps = useRef([]);
+
+        // Load state from local storage on mount
+        useEffect(() => {
+          try {
+            const stored = localStorage.getItem('elementum_save_single_html');
+            if (stored) {
+              const parsed = JSON.parse(stored);
+              if (parsed.energy) setEnergy(Number(parsed.energy));
+              if (parsed.maxEnergy) setMaxEnergy(Number(parsed.maxEnergy));
+              if (parsed.cumulativeEnergy) setCumulativeEnergy(Number(parsed.cumulativeEnergy));
+              if (parsed.levels) setLevels(parsed.levels);
+              if (parsed.nickname) setNickname(parsed.nickname);
+              if (parsed.focusedElementNum) setFocusedElementNum(Number(parsed.focusedElementNum));
+              if (parsed.prestigeCount) setPrestigeCount(Number(parsed.prestigeCount));
+              if (parsed.currentSkin) setCurrentSkin(parsed.currentSkin);
+              if (parsed.sessionClicks) setSessionClicks(Number(parsed.sessionClicks));
+            }
+            
+            // Check offline earnings
+            const lastActive = localStorage.getItem('elementum_html_last_active');
+            if (lastActive) {
+              const elapsed = Math.floor((Date.now() - Number(lastActive)) / 1000);
+              if (elapsed >= 15) {
+                // Approximate base CPS calculation based on stored levels
+                const savedLevels = parsed?.levels || { 1: 1 };
+                const baseCpsVal = ELEMENTS.reduce((sum, el) => {
+                  const l = savedLevels[el.number] || 0;
+                  return sum + (l > 0 ? el.baseCps * l : 0);
+                }, 0);
+                if (baseCpsVal > 0) {
+                  const earned = Math.min(baseCpsVal * elapsed, baseCpsVal * 43200); // 12 hours max
+                  setEnergy(prev => prev + earned);
+                  setCumulativeEnergy(prev => prev + earned);
+                  setOfflineReward({ seconds: elapsed, energy: earned, cps: baseCpsVal });
+                }
+              }
+            }
+            
+            // Check daily modal triggering
+            const lastDaily = localStorage.getItem('elementum_html_last_daily');
+            if (!lastDaily || Date.now() - Number(lastDaily) >= 24 * 60 * 60 * 1000) {
+              setTimeout(() => setShowDailyModal(true), 1500);
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        }, []);
+
+        // Save state loop
+        useEffect(() => {
+          const interval = setInterval(() => {
+            const payload = { energy, maxEnergy, cumulativeEnergy, levels, nickname, focusedElementNum, prestigeCount, currentSkin, sessionClicks };
+            localStorage.setItem('elementum_save_single_html', JSON.stringify(payload));
+            localStorage.setItem('elementum_html_last_active', String(Date.now()));
+          }, 5000);
+          return () => clearInterval(interval);
+        }, [energy, maxEnergy, cumulativeEnergy, levels, nickname, focusedElementNum, prestigeCount, currentSkin, sessionClicks]);
+
+        // Base automated synthesis CPS loop
+        const baseCps = ELEMENTS.reduce((sum, el) => {
+          const lvl = levels[el.number] || 0;
+          return sum + (lvl > 0 ? el.baseCps * lvl : 0);
+        }, 0);
+
+        const unlockedCount = Object.values(levels).filter(l => l > 0).length;
+        const maxLevelAchieved = Math.max(...Object.values(levels));
+
+        let finalCps = baseCps;
+        if (cumulativeEnergy >= 2500000) finalCps += 25000; // Milestone 3
+        if (cumulativeEnergy >= 50000) finalCps *= 1.20; // Milestone 2
+        if (cumulativeEnergy >= 100000000) finalCps *= 2.00; // Milestone 4
+        if (levels[57] > 0 || levels[89] > 0) finalCps *= 1.30; // Achievement 5
+        if (unlockedCount >= 15) finalCps *= 1.20;
+        if (levels[118] > 0) finalCps *= 1.50; // Achievement 10
+        if (supernovaTimeLeft > 0) finalCps *= 10.0; // Supernova activation
+
+        useEffect(() => {
+          const tick = setInterval(() => {
+            if (finalCps > 0) {
+              const increment = finalCps * 0.05;
+              setEnergy(prev => {
+                const next = prev + increment;
+                if (next > maxEnergy) setMaxEnergy(next);
+                return next;
+              });
+              setCumulativeEnergy(prev => prev + increment);
+            }
+          }, 50);
+          return () => clearInterval(tick);
+        }, [finalCps, maxEnergy]);
+
+        // Click power formula
+        const clickPower = Math.round((1 + unlockedCount * 3.5 + finalCps * 0.05) * (maxLevelAchieved >= 15 ? 5.0 : 1.0) * (cumulativeEnergy >= 1000 ? 1.5 : 1.0) *
+          (chainFusionTimeLeft > 0 ? 2.0 : 1.0) *
+          (supernovaTimeLeft > 0 ? 10.0 : 1.0)
+        );
+
+        // Core tick handlers
+        useEffect(() => {
+          if (supernovaTimeLeft > 0) {
+            const timer = setInterval(() => setSupernovaTimeLeft(p => Math.max(0, p - 0.05)), 50);
+            return () => clearInterval(timer);
+          }
+        }, [supernovaTimeLeft]);
+
+        useEffect(() => {
+          if (supernovaCooldown > 0) {
+            const timer = setInterval(() => setSupernovaCooldown(p => Math.max(0, p - 1)), 1000);
+            return () => clearInterval(timer);
+          }
+        }, [supernovaCooldown]);
+
+        useEffect(() => {
+          if (chainFusionTimeLeft > 0) {
+            const timer = setInterval(() => setChainFusionTimeLeft(p => Math.max(0, p - 0.05)), 50);
+            return () => clearInterval(timer);
+          }
+        }, [chainFusionTimeLeft]);
+
+        useEffect(() => {
+          const secInterval = setInterval(() => {
+            setCurrentFusionsSec(clicksThisSecond.current);
+            clicksThisSecond.current = 0;
+          }, 1000);
+          return () => clearInterval(secInterval);
+        }, []);
+
+        // Auto clicker upgrade achievement trigger loop
+        useEffect(() => {
+          if (unlockedCount >= 5) {
+            const autoClicker = setInterval(() => {
+              setEnergy(p => {
+                const n = p + clickPower;
+                return n > maxEnergy ? n : n;
+              });
+              setCumulativeEnergy(p => p + clickPower);
+            }, 500);
+            return () => clearInterval(autoClicker);
+          }
+        }, [unlockedCount, clickPower, maxEnergy]);
+
+        const handleAtomClick = (e) => {
+          setIsClicking(true);
+          clicksThisSecond.current += 1;
+          setSessionClicks(p => p + 1);
+
+          const now = Date.now();
+          manualClickTimestamps.current = [...manualClickTimestamps.current, now].filter(t => now - t <= 1000);
+          if (manualClickTimestamps.current.length >= 5) {
+            setChainFusionTimeLeft(3.0);
+          }
+
+          setEnergy(prev => {
+            const next = prev + clickPower;
+            if (next > maxEnergy) setMaxEnergy(next);
+            return next;
+          });
+          setCumulativeEnergy(prev => prev + clickPower);
+
+          let clickX = e ? e.clientX : window.innerWidth / 2;
+          let clickY = e ? e.clientY : window.innerHeight / 2 - 100;
+          
+          const uniqueId = Math.random();
+          setFloaters(prev => [...prev.slice(-15), { id: uniqueId, value: clickPower, x: clickX, y: clickY }]);
+          setTimeout(() => setIsClicking(false), 150);
+        };
+
+        const getUpgradeCost = (baseCost, curLevel) => {
+          let cost = baseCost;
+          if (curLevel > 0) cost = Math.round(baseCost * Math.pow(1.58, curLevel));
+          if (prestigeCount > 0) cost = Math.round(cost * Math.pow(2.2, prestigeCount));
+          if (maxEnergy >= 1000000) cost = Math.round(cost * 0.85);
+          return cost;
+        };
+
+        const buyUpgrade = (element) => {
+          const lvl = levels[element.number] || 0;
+          const cost = getUpgradeCost(element.baseCost, lvl);
+          if (energy < cost) return;
+
+          setEnergy(prev => prev - cost);
+          setLevels(prev => ({ ...prev, [element.number]: lvl + 1 }));
+        };
+
+        const handleActivateSupernova = () => {
+          if (supernovaCooldown > 0 || supernovaTimeLeft > 0 || energy < 25000) return;
+          setSupernovaTimeLeft(10.0);
+          setSupernovaCooldown(60);
+        };
+
+        if (autoSupernova && energy >= 25000 && supernovaCooldown === 0 && supernovaTimeLeft === 0) {
+          handleActivateSupernova();
+        }
+
+        const activeElement = ELEMENTS.find(e => e.number === focusedElementNum) || ELEMENTS[0];
+        const activeSkin = SKINS.find(s => s.id === currentSkin) || SKINS[0];
+
+        // Scientific Rank logic
+        const getRankBadge = () => {
+          if (unlockedCount >= 118) return { title: '🌌 우주 최상위 원소 마스터', desc: '모든 대원소를 완벽 제어했습니다!' };
+          if (unlockedCount >= 20) return { title: '🛸 입자 우주 제어관', desc: '무거운 원소 합성 단계에 이르렀습니다.' };
+          if (unlockedCount >= 10) return { title: '⚛️ 양자 가속학 박사', desc: '10개 이상의 복합 원소를 관리합니다.' };
+          return { title: '🔬 원자 우주 초심자', desc: '원자를 파괴하고 에너지를 방출하세요.' };
+        };
+        const rank = getRankBadge();
+
+        const filteredElements = ELEMENTS.filter(el => {
+          if (shopFilter === 'unlocked') return (levels[el.number] || 0) > 0;
+          if (shopFilter === 'affordable') return energy >= getUpgradeCost(el.baseCost, levels[el.number] || 0);
+          return true;
+        }).sort((a, b) => {
+          if (sortBy === 'cps') return b.baseCps - a.baseCps;
+          if (sortBy === 'cost') return getUpgradeCost(a.baseCost, levels[a.number] || 0) - getUpgradeCost(b.baseCost, levels[b.number] || 0);
+          return a.number - b.number;
+        });
+
+        return (
+          <div className={`min-h-screen ${activeSkin.bgStyle} flex flex-col font-sans relative overflow-x-hidden transition-colors duration-300`}>
+            {supernovaTimeLeft > 0 && <div className="fixed inset-0 border-[8px] border-orange-500/30 animate-pulse pointer-events-none z-50" />}
+            
+            {floaters.map(f => (
+              <span key={f.id} className="fixed z-50 pointer-events-none font-mono text-lg font-black text-cyan-500 animate-float-energy" style={{ left: f.x, top: f.y }}>
+                +{formatValue(f.value)} <span className="text-xs font-normal">eV</span>
+              </span>
+            ))}
+
+            {/* HEADER */}
+            <header className={`sticky top-0 z-40 ${activeSkin.headerBg} border-b border-slate-200/50 px-4 py-3 shadow-sm backdrop-blur-md`}>
+              <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${activeSkin.gradient} flex items-center justify-center shadow-lg`}>
+                    <Icons.Atom />
+                  </div>
+                  <div>
+                    <h1 className={`text-xl font-bold tracking-tight ${activeSkin.accentColor}`}>ELEMENTUM LABS</h1>
+                    <p className="text-xs text-slate-500">Periodic Table Synthesis Clicker Engine</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 flex-wrap">
+                  <div className="flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg text-xs">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shadow" />
+                    <span className="text-slate-600 font-medium">로컬 보안 샌드박스 가동 중</span>
+                  </div>
+                  <div className="flex items-center gap-1 border px-2 py-1 rounded-lg bg-slate-100 text-xs">
+                    <Icons.User className="w-3.5 h-3.5 text-slate-400" />
+                    <input type="text" value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={12} className="bg-transparent border-0 font-bold focus:outline-none w-24" />
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            {/* MAIN CONTENT */}
+            <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 z-10">
+              {/* LEFT VISUALIZER CORE */}
+              <div className="lg:col-span-8 flex flex-col gap-6">
+                <div className={`border rounded-xl p-6 flex flex-col items-center justify-between min-h-[460px] relative overflow-hidden shadow-sm ${activeSkin.cardBg}`}>
+                  <div className="w-full flex justify-between items-start mb-4">
+                    <div>
+                      <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block">융합 추출 에너지</span>
+                      <div className="flex items-baseline gap-1 font-mono mt-1">
+                        <span className="text-4xl sm:text-5xl font-black text-cyan-600">{formatValue(energy)}</span>
+                        <span className={`text-lg font-bold ${activeSkin.accentColor}`}>eV</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block">초당 오토 발전 속도</span>
+                      <div className="flex items-baseline gap-1 mt-1 font-mono text-teal-600">
+                        <span className="text-2xl font-bold">+{formatValue(finalCps)}</span>
+                        <span className="text-xs font-semibold">eV/s</span>
+                      </div>
+                      {supernovaTimeLeft > 0 && (
+                        <span className="text-[9px] font-bold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full animate-pulse block mt-1">
+                          초신성 10배 폭증 가동 중!
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Canvas core trigger */}
+                  <div className="my-auto cursor-pointer" onClick={(e) => handleAtomClick(e)}>
+                    <AtomVisualizer element={activeElement} isClicking={isClicking} />
+                  </div>
+
+                  {/* Shortcuts hint and selected elemental specification card */}
+                  <div className="w-full max-w-md bg-slate-950/5 border border-slate-200/60 p-3 rounded-xl text-center text-xs mt-2">
+                    <div className="flex items-center justify-between font-bold text-[10px] text-slate-400 border-b border-slate-200/40 pb-1.5 mb-1.5 uppercase tracking-wider">
+                      <span>No. {activeElement.number} • {CATEGORY_NAMES[activeElement.category]}</span>
+                      <span>{activeElement.nameEn}</span>
+                    </div>
+                    <div className="text-base font-black text-slate-800">{activeElement.nameKo} <span className="font-mono text-cyan-600">({activeElement.symbol})</span></div>
+                    <p className="text-slate-500 mt-1 text-[11px] leading-relaxed">{activeElement.description}</p>
+                  </div>
+
+                  {/* Supernova Activation Skill */}
+                  <div className="w-full max-w-md mt-4 flex gap-2">
+                    <button
+                      disabled={energy < 25000 && supernovaTimeLeft === 0 && supernovaCooldown === 0}
+                      onClick={handleActivateSupernova}
+                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold tracking-widest uppercase border transition-all ${
+                        supernovaTimeLeft > 0 ? 'bg-orange-500 text-white animate-pulse' :
+                        supernovaCooldown > 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' :
+                        energy >= 25000 ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white shadow hover:brightness-110' :
+                        'bg-slate-50 text-slate-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <span className="flex items-center justify-center gap-1.5">
+                        <Icons.Zap className="w-4 h-4" />
+                        {supernovaTimeLeft > 0 ? `지속시간: ${supernovaTimeLeft.toFixed(1)}초` : supernovaCooldown > 0 ? `쿨다운: ${supernovaCooldown}초` : '★ 초신성 가동하기 (25K eV) ★'}
+                      </span>
+                    </button>
+                    <button onClick={() => setAutoSupernova(!autoSupernova)} className={`px-3 rounded-xl border text-[10px] font-bold ${autoSupernova ? 'bg-orange-100 text-orange-700 border-orange-300' : 'bg-slate-50 text-slate-400'}`}>
+                      자동 {autoSupernova ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* RANK FOOTER CONTAINER */}
+                <div className={`border rounded-xl p-4 flex items-center justify-between shadow-sm ${activeSkin.cardBg}`}>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center text-cyan-600 border border-slate-200">
+                      <Icons.Award className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase font-bold text-slate-400">학자 인증 등급</div>
+                      <div className="text-sm font-black text-slate-800">{rank.title}</div>
+                      <div className="text-xs text-slate-500 mt-0.5">{rank.desc}</div>
+                    </div>
+                  </div>
+                  <div className="text-right font-mono text-xs">
+                    <span className="text-slate-400 block text-[10px] uppercase font-bold">터치 공격력 (Click Efficiency)</span>
+                    <span className="text-cyan-600 font-bold">+{formatValue(clickPower)} eV / 클릭</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT UPGRADE SHOP */}
+              <div className="lg:col-span-4 flex flex-col gap-4">
+                <div className={`border rounded-xl p-4 flex flex-col gap-3 shadow-sm ${activeSkin.cardBg}`}>
+                  <div className="flex items-center justify-between border-b pb-2">
+                    <h2 className="text-sm font-black text-slate-800 flex items-center gap-1.5">
+                      <Icons.Sparkles className="w-4 h-4 text-amber-500" />
+                      원자 핵융합 연구소
+                    </h2>
+                    <span className="text-[11px] font-mono text-slate-400">발견: {unlockedCount}/118</span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-lg text-center text-xs">
+                    <button onClick={() => setShopFilter('all')} className={`py-1 rounded ${shopFilter === 'all' ? 'bg-white font-bold shadow-sm text-cyan-700' : 'text-slate-500'}`}>전체</button>
+                    <button onClick={() => setShopFilter('affordable')} className={`py-1 rounded ${shopFilter === 'affordable' ? 'bg-white font-bold shadow-sm text-cyan-700' : 'text-slate-500'}`}>합성 가능</button>
+                    <button onClick={() => setShopFilter('unlocked')} className={`py-1 rounded ${shopFilter === 'unlocked' ? 'bg-white font-bold shadow-sm text-cyan-700' : 'text-slate-500'}`}>보유함</button>
+                  </div>
+
+                  <div className="flex justify-between items-center text-xs pt-1">
+                    <span className="text-slate-500 font-medium">정렬 방법</span>
+                    <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="border rounded bg-slate-50 px-2 py-0.5 focus:outline-none">
+                      <option value="number">원자 번호순</option>
+                      <option value="cps">생산 속도순</option>
+                      <option value="cost">구매 비용순</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Shop Listing Grid Scroller */}
+                <div className="overflow-y-auto max-h-[460px] flex flex-col gap-2.5 pr-1">
+                  {filteredElements.map(el => {
+                    const lvl = levels[el.number] || 0;
+                    const cost = getUpgradeCost(el.baseCost, lvl);
+                    const isAffordable = energy >= cost;
+                    const lightColors = LIGHT_CATEGORY_COLORS[el.category] || LIGHT_CATEGORY_COLORS['nonmetal'];
+                    const isFocused = el.number === focusedElementNum;
+
+                    return (
+                      <div
+                        key={el.number}
+                        onClick={() => setFocusedElementNum(el.number)}
+                        className={`border p-3 rounded-xl transition-all duration-150 cursor-pointer flex items-center justify-between gap-3 ${
+                          isFocused ? 'border-cyan-500 bg-cyan-50/40 shadow-sm' : 'border-slate-200 bg-white hover:bg-slate-50/60'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className={`w-10 h-10 rounded-lg flex flex-col items-center justify-center border relative ${lvl > 0 ? `${lightColors.bg} ${lightColors.border}` : 'bg-slate-100 text-slate-400'}`}>
+                            <span className="text-[7px] font-mono absolute top-0.5">No.{el.number}</span>
+                            <span className={`text-sm font-black mt-1.5 ${lvl > 0 ? lightColors.text : ''}`}>{el.symbol}</span>
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <h3 className="text-xs font-bold text-slate-800">{el.nameKo}</h3>
+                              <span className="text-[9px] px-1 bg-slate-100 border text-slate-500 rounded font-mono">Lv.{lvl}</span>
+                            </div>
+                            <div className="text-[10px] text-slate-400 mt-0.5 leading-none">
+                              비용: <span className="font-mono text-cyan-600 font-bold">{formatValue(cost)} eV</span> • 
+                              생산: <span className="font-mono text-teal-600 font-bold">+{formatValue(el.baseCps)}/s</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <button
+                          disabled={!isAffordable}
+                          onClick={(e) => { e.stopPropagation(); buyUpgrade(el); }}
+                          className={`px-3 py-1.5 text-xs font-bold rounded-lg ${isAffordable ? 'bg-cyan-500 text-white hover:brightness-105 active:scale-95' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}
+                        >
+                          {lvl === 0 ? '해금' : '강화'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </main>
+
+            {/* LOWER PERIODIC MAP TILES AND ACHIEVEMENTS */}
+            <footer className={`mt-auto ${activeSkin.headerBg} border-t px-4 py-6 shadow-inner`}>
+              <div className="max-w-7xl mx-auto flex flex-col gap-4">
+                <div className="flex gap-4 border-b pb-2 text-xs font-bold">
+                  <button onClick={() => setActiveTab('periodic')} className={`pb-2 px-1 relative ${activeTab === 'periodic' ? 'text-cyan-600' : 'text-slate-400'}`}>
+                    전체 원소 주기율표 위상 맵 ({unlockedCount}/118)
+                    {activeTab === 'periodic' && <span className="absolute bottom-0 inset-x-0 h-0.5 bg-cyan-500" />}
+                  </button>
+                  <button onClick={() => setActiveTab('achievements')} className={`pb-2 px-1 relative ${activeTab === 'achievements' ? 'text-cyan-600' : 'text-slate-400'}`}>
+                    영구 업적 보상 대시보드
+                    {activeTab === 'achievements' && <span className="absolute bottom-0 inset-x-0 h-0.5 bg-cyan-500" />}
+                  </button>
+                </div>
+
+                <div className="bg-white border rounded-xl p-4 min-h-[220px]">
+                  {activeTab === 'periodic' && (
+                    <div className="overflow-x-auto">
+                      <div className="min-w-[800px] p-2 bg-slate-50 border rounded-xl" style={{ display: 'grid', gridTemplateColumns: 'repeat(18, minmax(0, 1fr))', gap: '4px' }}>
+                        {Array.from({ length: 10 }).map((_, rIdx) => {
+                          const r = rIdx + 1;
+                          return Array.from({ length: 18 }).map((_, cIdx) => {
+                            const c = cIdx + 1;
+                            const el = ELEMENTS.find(e => e.row === r && e.col === c);
+                            if (!el) return <div key={`${r}-${c}`} className="opacity-0 aspect-square" />;
+                            
+                            const lvl = levels[el.number] || 0;
+                            const isUnlocked = lvl > 0;
+                            const lightColors = LIGHT_CATEGORY_COLORS[el.category] || LIGHT_CATEGORY_COLORS['nonmetal'];
+                            
+                            return (
+                              <div
+                                key={el.number}
+                                onClick={() => isUnlocked && setFocusedElementNum(el.number)}
+                                className={`aspect-square rounded-lg p-1 text-center flex flex-col justify-between border select-none transition-all ${
+                                  isUnlocked ? `${lightColors.bg} ${lightColors.border} cursor-pointer hover:scale-105` : 'bg-slate-100 text-slate-300 opacity-30'
+                                } ${el.number === focusedElementNum ? 'ring-2 ring-cyan-500 ring-offset-1' : ''}`}
+                              >
+                                <div className="text-[7px] font-mono flex justify-between">
+                                  <span>{el.number}</span>
+                                  {isUnlocked && <span className="font-bold">L.{lvl}</span>}
+                                </div>
+                                <span className="text-sm font-black tracking-tight">{isUnlocked ? el.symbol : '?'}</span>
+                                <span className="text-[8px] truncate">{isUnlocked ? el.nameKo : ''}</span>
+                              </div>
+                            );
+                          });
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === 'achievements' && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="p-4 border rounded-xl bg-slate-50">
+                        <h4 className="text-xs font-black text-slate-800">🔒 오가네손 특이점 대차원 프레스티지 포털</h4>
+                        <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">최종 대마왕 원소인 오가네손(No.118) 레벨 20 달성 시 시공간 장벽을 붕괴하여 모든 데이터(에너지, 원소 레벨)를 태초의 한계로 초기화하고 영구적인 프레스티지 버프 배율을 상향 획득할 수 있습니다.</p>
+                        <div className="mt-3 bg-white p-2 border rounded font-mono text-center text-xs font-bold text-slate-400">
+                          현재 가동 상황: {levels[118] || 0} / 20 레벨
+                        </div>
+                      </div>
+                      <div className="p-4 border rounded-xl bg-slate-50 flex flex-col justify-between">
+                        <div>
+                          <h4 className="text-xs font-black text-slate-800">🎨 연구원 한정 영구 스킨 변경 룸</h4>
+                          <p className="text-[11px] text-slate-500 mt-1">도달 회차 및 누적 에너지를 연동하여 테마를 교체할 수 있습니다.</p>
+                        </div>
+                        <div className="flex gap-2 mt-2">
+                          {SKINS.map(sk => (
+                            <button key={sk.id} onClick={() => setCurrentSkin(sk.id)} className={`text-[10px] font-bold px-2.5 py-1 border rounded-lg transition ${currentSkin === sk.id ? 'bg-slate-900 text-white' : 'bg-white hover:bg-slate-100'}`}>
+                              {sk.name.split(' ')[0]}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-between items-center text-[10px] text-slate-400 font-mono">
+                  <span>🚀 실시간 주기가 0.05초 단위 초정밀 가속되고 있습니다.</span>
+                  <span>클릭 누적 횟수: {sessionClicks}회</span>
+                </div>
+              </div>
+            </footer>
+
+            {/* DAILY MODAL */}
+            {showDailyModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+                <div className="bg-white border rounded-2xl p-5 max-w-sm w-full text-center shadow-2xl flex flex-col items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center"><Icons.Gift /></div>
+                  <h3 className="text-base font-black text-slate-800">데일리 연구소 장려 지원금</h3>
+                  <p className="text-xs text-slate-500 leading-relaxed">접속을 환영합니다! 연구 촉진을 보증하기 위해 초기 자금 무상 에너지를 긴급 긴급 수임해 드립니다.</p>
+                  <button onClick={() => { setEnergy(p => p + 500); setCumulativeEnergy(p => p + 500); localStorage.setItem('elementum_html_last_daily', String(Date.now())); setShowDailyModal(false); }} className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-600 font-bold text-white text-xs rounded-xl shadow active:scale-95 transition-transform">
+                    +500 eV 지원금 무상 수령하기
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* OFFLINE MODAL */}
+            {offlineReward && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+                <div className="bg-white border rounded-2xl p-5 max-w-sm w-full text-center shadow-2xl flex flex-col items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><Icons.Coffee /></div>
+                  <h3 className="text-base font-black text-slate-800">오프라인 백그라운드 발전소 정산</h3>
+                  <p className="text-xs text-slate-500">연구원이 부재중인 시간 동안에도 입자 충돌 장치가 정지되지 않고 에너지를 연속 융합 생산하였습니다.</p>
+                  <div className="w-full bg-slate-50 p-3 border rounded-xl text-xs font-mono">
+                    <div className="flex justify-between"><span>비운 시간:</span><span className="font-bold text-slate-800">{offlineReward.seconds}초</span></div>
+                    <div className="flex justify-between mt-1"><span>발전량:</span><span className="font-bold text-emerald-600">+{formatValue(offlineReward.energy)} eV</span></div>
+                  </div>
+                  <button onClick={() => setOfflineReward(null)} className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 font-bold text-white text-xs rounded-xl shadow active:scale-95 transition-transform">
+                    수령 및 연구소 복귀
+                  </button>
+                </div>
+              </div>
+            )}
+
+          </div>
+        );
+      }
+
+      const root = injustices = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
